@@ -4,14 +4,37 @@ services:
 
   postgres:
     image: postgres:15
+    container_name: postgres
+    depends_on:
+      - graylog
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: mydb
     ports:
       - "5400:5432"
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "tcp://127.0.0.1:12201"
+        tag: "postgres"
     volumes:
       - db-data:/var/lib/postgresql/data
+    networks:
+      - graylog
+
+  adminer:
+    image: adminer:4
+#    restart: always
+    container_name: adminer
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      - postgres
+    networks:
+      - graylog
 
   mongo:
     image: mongo:7.0
@@ -54,6 +77,8 @@ services:
       - "9000:9000"   # Web UI
       - "1514:1514"   # Syslog TCP
       - "1514:1514/udp" # Syslog UDP
+      - "12201:12201/tcp" # GELF (TCP/UDP)
+      - "12201:12201/udp"
     volumes:
       - graylog_data:/usr/share/graylog/data
     networks:
