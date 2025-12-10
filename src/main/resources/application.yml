@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: Pract4
+
+  datasource:
+    url: jdbc:postgresql://localhost:5400/mydb
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+server:
+  port: 8080
