@@ -140,11 +140,58 @@ services:
       - graylog
     restart: unless-stopped
 
+  postgres-exporter:
+    image: wrouesnel/postgres_exporter
+    container_name: postgres-exporter
+    environment:
+      DATA_SOURCE_URI: "postgres:5432/postgres?sslmode=disable"
+      DATA_SOURCE_USER: "postgres_exporter"
+      DATA_SOURCE_PASS: "exporter"
+    networks:
+      - graylog
+    depends_on:
+      - postgres
+    ports:
+      - "9187:9187"
+
+  prometheus:
+    image: prom/prometheus:v3.7.0
+    container_name: prometheus
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+    networks:
+      - graylog
+    depends_on:
+      - postgres-exporter
+
+  grafana:
+    image: grafana/grafana:12.1
+    container_name: grafana
+    restart: no
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
+    networks:
+      - graylog
+
 volumes:
   db-data:
   mongo_data:
   os_data:
   graylog_data:
+  prometheus_data:
+  grafana_data:
 
 networks:
   graylog:
