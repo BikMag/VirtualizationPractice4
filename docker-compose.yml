@@ -6,7 +6,8 @@ services:
     image: postgres:15
     container_name: postgres
     depends_on:
-      - graylog
+      graylog:
+        condition: service_healthy
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -25,7 +26,6 @@ services:
 
   adminer:
     image: adminer:4
-#    restart: always
     container_name: adminer
     ports:
       - "8081:8080"
@@ -83,6 +83,62 @@ services:
       - graylog_data:/usr/share/graylog/data
     networks:
       - graylog
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/api" ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:6.4-ubuntu-latest
+    container_name: zabbix-server
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: zabbix
+    depends_on:
+      - postgres
+    ports:
+      - "10051:10051"
+    networks:
+      - graylog
+    restart: unless-stopped
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:6.4-ubuntu-latest
+    container_name: zabbix-web
+    ports:
+      - "8082:8080"
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: zabbix
+      ZBX_SERVER_HOST: zabbix-server
+    depends_on:
+      - zabbix-server
+    networks:
+      - graylog
+    restart: unless-stopped
+
+  # Эта хрень странно работает,
+  # но можно как-то пошаманить в настройках с IP
+  # контейнера zabbix-agent в интерфейсе zabbix-server.
+  # Команда получения IP агента:
+  # docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' zabbix-agent
+  zabbix-agent:
+    image: zabbix/zabbix-agent:latest
+    container_name: zabbix-agent
+    environment:
+      ZBX_HOSTNAME: "Zabbix server"
+      ZBX_SERVER_HOST: zabbix-server
+    depends_on:
+      - zabbix-server
+    networks:
+      - graylog
+    restart: unless-stopped
 
 volumes:
   db-data:
