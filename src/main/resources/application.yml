@@ -12,5 +12,9 @@ spring:
       ddl-auto: update
     show-sql: true
 
+graylog:
+  url: http://localhost:9000/api
+  apiToken: admin:admin
+
 server:
-  port: 8080
+  port: 8000
