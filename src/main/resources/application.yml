@@ -2,10 +2,13 @@ spring:
   application:
     name: Pract4
 
+  config:
+    import: optional:file:.env
+
   datasource:
-    url: jdbc:postgresql://localhost:5400/mydb
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5400/mydb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
 
   jpa:
     hibernate:
@@ -13,8 +16,8 @@ spring:
     show-sql: true
 
 graylog:
-  url: http://localhost:9000/api
-  apiToken: admin:admin
+  url: ${GRAYLOG_API_URL:http://localhost:9000/api}
+  apiToken: ${GRAYLOG_API_TOKEN:admin:admin}
 
 server:
-  port: 8000
+  port: ${SERVER_PORT:8000}

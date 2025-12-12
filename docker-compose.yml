@@ -24,6 +24,18 @@ services:
     networks:
       - graylog
 
+  spring-app:
+    build: .
+    container_name: spring-app
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    networks:
+      - graylog
+
   adminer:
     image: adminer:4
     container_name: adminer
@@ -132,7 +144,7 @@ services:
     image: zabbix/zabbix-agent:latest
     container_name: zabbix-agent
     environment:
-      ZBX_HOSTNAME: "Zabbix server"
+      ZBX_HOSTNAME: spring-app
       ZBX_SERVER_HOST: zabbix-server
     depends_on:
       - zabbix-server
