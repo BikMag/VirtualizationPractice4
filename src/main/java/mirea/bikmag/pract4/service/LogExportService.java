@@ -13,7 +13,7 @@ public class LogExportService {
     private final RestTemplate restTemplate;
 
     @Value("${graylog.url}")
-    private String graylogUrl; // https://graylog.example.com/api
+    private String graylogUrl;
 
     @Value("${graylog.apiToken:}")
     private String graylogApiToken;

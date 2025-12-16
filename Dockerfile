@@ -11,10 +11,8 @@ COPY gradle ./gradle
 COPY build.gradle .
 COPY settings.gradle .
 
-# Скачиваем зависимости (кэшируется Docker)
 RUN ./gradlew build -x test --no-daemon || return 0
 
-# Теперь копируем исходники
 COPY src ./src
 
 # Сборка JAR
